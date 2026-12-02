@@ -154,7 +154,7 @@ const Login = () => {
               <span>Autofill SuperAdmin Credentials</span>
             </div>
 
-            <div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -163,6 +163,16 @@ const Login = () => {
               >
                 <ShieldCheck size={16} color="var(--primary)" />
                 <span style={{ fontWeight: '700' }}>SuperAdmin (superadmincrm@gmail.com)</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => handleQuickLogin('t@gmail.com', '123456')}
+                style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start', padding: '0.6rem 0.85rem' }}
+              >
+                <Sparkles size={16} color="#10b981" />
+                <span style={{ fontWeight: '700' }}>Demo Admin (t@gmail.com / 123456)</span>
               </button>
             </div>
           </div>
