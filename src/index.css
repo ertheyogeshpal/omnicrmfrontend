@@ -719,3 +719,20 @@ tr:hover td {
     font-size: 1.25rem !important;
   }
 }
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .landing-nav-links {
+    display: none !important;
+  }
+  .landing-cta-banner {
+    margin: -3rem auto 2rem !important;
+    padding: 1.25rem !important;
+    text-align: center;
+    justify-content: center !important;
+  }
+}

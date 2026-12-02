@@ -135,15 +135,17 @@ const LandingPage = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-            <a href="#services" style={{ fontSize: '0.875rem', fontWeight: '600', color: '#475569', textDecoration: 'none' }}>
-              Services
-            </a>
-            <a href="#about" style={{ fontSize: '0.875rem', fontWeight: '600', color: '#475569', textDecoration: 'none' }}>
-              About
-            </a>
-            <a href="#pricing" style={{ fontSize: '0.875rem', fontWeight: '600', color: '#475569', textDecoration: 'none' }}>
-              Pricing
-            </a>
+            <div className="landing-nav-links" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+              <a href="#services" style={{ fontSize: '0.875rem', fontWeight: '600', color: '#475569', textDecoration: 'none' }}>
+                Services
+              </a>
+              <a href="#about" style={{ fontSize: '0.875rem', fontWeight: '600', color: '#475569', textDecoration: 'none' }}>
+                About
+              </a>
+              <a href="#pricing" style={{ fontSize: '0.875rem', fontWeight: '600', color: '#475569', textDecoration: 'none' }}>
+                Pricing
+              </a>
+            </div>
             <Link
               to="/login"
               style={{
@@ -521,7 +523,7 @@ const LandingPage = () => {
 
       {/* Floating Contact / Demo CTA Banner + Footer */}
       <div style={{ background: '#f5f6ff', padding: '2.5rem 1.25rem 2rem' }}>
-        <div style={{
+        <div className="landing-cta-banner" style={{
           maxWidth: '920px',
           margin: '-4.5rem auto 2.5rem',
           background: '#3b49df',
