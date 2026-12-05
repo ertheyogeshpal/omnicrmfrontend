@@ -1939,7 +1939,7 @@ const ManageLeads = () => {
                     Follow-Up History & Notes
                   </h4>
                   <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-                    {selectedFollowUpLead.activities?.length || 0} Records
+                    {(selectedFollowUpLead.activities || []).filter(a => !['Lead Created', 'Excel Imported', 'Assigned', 'Reassigned', 'Unassigned', 'Lead Updated'].includes(a.action)).length} Records
                   </span>
                 </div>
               </div>
@@ -1953,8 +1953,8 @@ const ManageLeads = () => {
                 overflowY: 'auto',
                 paddingRight: '0.25rem'
               }}>
-                {selectedFollowUpLead.activities && selectedFollowUpLead.activities.length > 0 ? (
-                  selectedFollowUpLead.activities.map((act, index) => {
+                {(selectedFollowUpLead.activities || []).filter(a => !['Lead Created', 'Excel Imported', 'Assigned', 'Reassigned', 'Unassigned', 'Lead Updated'].includes(a.action)).length > 0 ? (
+                  (selectedFollowUpLead.activities || []).filter(a => !['Lead Created', 'Excel Imported', 'Assigned', 'Reassigned', 'Unassigned', 'Lead Updated'].includes(a.action)).map((act, index) => {
                     const empName = act.performedByName || act.performedBy?.name || 'System / Employee';
                     const empRole = act.performedByRole || act.performedBy?.designation || (act.performedBy?.role === 'CRM_ADMIN' ? 'CRM Admin' : 'Sales Representative');
                     const messageText = act.message || act.details;

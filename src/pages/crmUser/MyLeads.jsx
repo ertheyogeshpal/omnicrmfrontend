@@ -725,7 +725,7 @@ const MyLeads = () => {
                     Follow-Up History & Notes
                   </h4>
                   <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-                    {selectedLead.activities?.length || 0} Records
+                    {(selectedLead.activities || []).filter(a => !['Lead Created', 'Excel Imported', 'Assigned', 'Reassigned', 'Unassigned', 'Lead Updated'].includes(a.action)).length} Records
                   </span>
                 </div>
                 {loadingDetail && (
@@ -742,8 +742,8 @@ const MyLeads = () => {
                 overflowY: 'auto',
                 paddingRight: '0.25rem'
               }}>
-                {selectedLead.activities && selectedLead.activities.length > 0 ? (
-                  selectedLead.activities.map((act, index) => {
+                {(selectedLead.activities || []).filter(a => !['Lead Created', 'Excel Imported', 'Assigned', 'Reassigned', 'Unassigned', 'Lead Updated'].includes(a.action)).length > 0 ? (
+                  (selectedLead.activities || []).filter(a => !['Lead Created', 'Excel Imported', 'Assigned', 'Reassigned', 'Unassigned', 'Lead Updated'].includes(a.action)).map((act, index) => {
                     const empName = act.performedByName || act.performedBy?.name || 'System / Employee';
                     const empRole = act.performedByRole || act.performedBy?.designation || (act.performedBy?.role === 'CRM_ADMIN' ? 'CRM Admin' : 'Sales Representative');
                     const messageText = act.message || act.details;

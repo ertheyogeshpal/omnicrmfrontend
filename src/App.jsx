@@ -71,7 +71,9 @@ function App() {
           {/* CRM User (Telecaller / Sales Agent) Protected Routes */}
           <Route element={<ProtectedRoute allowedRoles={['CRM_USER']} />}>
             <Route path="/user" element={<UserDashboard />} />
-            <Route path="/user/leads" element={<MyLeads />} />
+            <Route path="/user/leads" element={<MyLeads key="all" initialTab="ALL" pageTitle="All Assigned Leads" />} />
+            <Route path="/user/follow-ups" element={<MyLeads key="followups" initialTab="FOLLOW_UP" pageTitle="Follow-Ups & Reminders" />} />
+            <Route path="/user/won" element={<MyLeads key="won" initialTab="CLOSED_WON" pageTitle="Won Leads" />} />
           </Route>
 
           {/* Default Route */}

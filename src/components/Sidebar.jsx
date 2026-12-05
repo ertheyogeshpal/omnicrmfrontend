@@ -39,7 +39,9 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
 
   const crmUserLinks = [
     { to: '/user', label: 'Agent Dashboard', icon: <LayoutDashboard size={18} />, end: true },
-    { to: '/user/leads', label: 'My Leads', icon: <Target size={18} /> }
+    { to: '/user/leads', label: 'All Leads', icon: <Target size={18} /> },
+    { to: '/user/follow-ups', label: 'Follow-Ups & Reminders', icon: <Sparkles size={18} /> },
+    { to: '/user/won', label: 'Won Leads', icon: <Users size={18} /> }
   ];
 
   let links = [];
@@ -69,7 +71,7 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
             </div>
             <div>
               <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--text-main)', lineHeight: 1.2 }}>
-                Omni<span style={{ color: 'var(--primary)' }}>CRM</span>
+                Digi<span style={{ color: 'var(--primary)' }}>CRM</span>
               </div>
               <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
                 {user?.role === 'SUPER_ADMIN' ? 'Superadmin Platform' : user?.tenantId?.companyName || 'Sales Workspace'}

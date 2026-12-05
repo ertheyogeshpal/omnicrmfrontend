@@ -35,7 +35,9 @@ const BottomNav = () => {
 
   const crmUserNav = [
     { to: '/user', label: 'Dashboard', icon: <LayoutDashboard size={20} />, end: true },
-    { to: '/user/leads', label: 'My Leads', icon: <Target size={20} /> }
+    { to: '/user/leads', label: 'All Leads', icon: <Target size={20} /> },
+    { to: '/user/follow-ups', label: 'Follow-Ups', icon: <SlidersHorizontal size={20} /> },
+    { to: '/user/won', label: 'Won', icon: <Users size={20} /> }
   ];
 
   let items = [];

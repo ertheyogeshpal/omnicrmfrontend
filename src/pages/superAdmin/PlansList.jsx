@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/client';
 import Modal from '../../components/Modal';
-import { CreditCard, Check, Plus, Tag, Calendar, Users, Target, Sparkles, Percent } from 'lucide-react';
+import { CreditCard, Check, Plus, Tag, Calendar, Users, Target, Sparkles, Percent, Pencil } from 'lucide-react';
 
 const PlansList = () => {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
+  const [editingPlanId, setEditingPlanId] = useState(null);
   const [filterCycle, setFilterCycle] = useState('ALL'); // 'ALL' | 'MONTHLY' | 'YEARLY'
 
   const [form, setForm] = useState({
@@ -46,7 +47,38 @@ const PlansList = () => {
     }));
   };
 
-  const handleCreate = async (e) => {
+  const resetForm = () => {
+    setEditingPlanId(null);
+    setForm({
+      name: '',
+      code: '',
+      description: '',
+      mrp: '',
+      price: '',
+      billingCycle: 'MONTHLY',
+      durationDays: 30,
+      maxUsers: 5,
+      features: ''
+    });
+  };
+
+  const openEditModal = (plan) => {
+    setEditingPlanId(plan._id);
+    setForm({
+      name: plan.name || '',
+      code: plan.code || '',
+      description: plan.description || '',
+      mrp: plan.mrp || '',
+      price: plan.price || '',
+      billingCycle: plan.billingCycle || 'MONTHLY',
+      durationDays: plan.durationDays || 30,
+      maxUsers: plan.maxUsers || 5,
+      features: Array.isArray(plan.features) ? plan.features.join(', ') : ''
+    });
+    setIsOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const payload = {
@@ -58,23 +90,18 @@ const PlansList = () => {
         features: form.features.split(',').map((f) => f.trim()).filter(Boolean)
       };
 
-      await api.post('/super-admin/plans', payload);
+      if (editingPlanId) {
+        await api.put(`/super-admin/plans/${editingPlanId}`, payload);
+        alert('Subscription plan updated successfully!');
+      } else {
+        await api.post('/super-admin/plans', payload);
+        alert('Subscription plan created successfully!');
+      }
       setIsOpen(false);
-      setForm({
-        name: '',
-        code: '',
-        description: '',
-        mrp: '',
-        price: '',
-        billingCycle: 'MONTHLY',
-        durationDays: 30,
-        maxUsers: 5,
-        features: ''
-      });
+      resetForm();
       fetchPlans();
-      alert('Subscription plan created successfully!');
     } catch (err) {
-      alert(err.response?.data?.message || 'Error creating plan');
+      alert(err.response?.data?.message || 'Error saving plan');
     }
   };
 
@@ -96,7 +123,7 @@ const PlansList = () => {
           </p>
         </div>
 
-        <button className="btn btn-primary" onClick={() => setIsOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+        <button className="btn btn-primary" onClick={() => { resetForm(); setIsOpen(true); }} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
           <Plus size={16} />
           <span>New Subscription Plan</span>
         </button>
@@ -125,44 +152,44 @@ const PlansList = () => {
       </div>
 
       {/* Plan Cards Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '1.5rem' }}>
         {filteredPlans.map((p) => {
           const discountPercent = p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
 
           return (
-            <div key={p._id} className="card" style={{ padding: '1.75rem', position: 'relative' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0 }}>{p.name}</h3>
-                    <span className="badge badge-primary">{p.code}</span>
-                  </div>
-                  <span className="badge badge-info" style={{ fontSize: '0.6875rem' }}>
+            <div key={p._id} className="card" style={{ padding: '1.5rem', position: 'relative', display: 'flex', flexDirection: 'column' }}>
+              {/* Top Header: Name + Badges */}
+              <div style={{ marginBottom: '0.85rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '800', margin: 0, color: 'var(--text-main)' }}>{p.name}</h3>
+                  <span className="badge badge-info" style={{ fontSize: '0.6875rem', fontWeight: '700' }}>
                     {p.billingCycle || (p.durationDays >= 365 ? 'YEARLY' : 'MONTHLY')}
                   </span>
                 </div>
+                <span className="badge badge-primary" style={{ fontSize: '0.6875rem' }}>{p.code}</span>
+              </div>
 
-                <div style={{ textAlign: 'right' }}>
-                  {p.mrp > p.price && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', justifyContent: 'flex-end' }}>
-                      <span style={{ fontSize: '0.875rem', textDecoration: 'line-through', color: 'var(--text-muted)' }}>
-                        ₹{p.mrp.toLocaleString('en-IN')}
+              {/* Dedicated Price Row */}
+              <div style={{ marginBottom: '1rem', paddingBottom: '0.85rem', borderBottom: '1px solid #f1f5f9' }}>
+                {p.mrp > p.price && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.2rem' }}>
+                    <span style={{ fontSize: '0.8125rem', textDecoration: 'line-through', color: 'var(--text-muted)' }}>
+                      ₹{p.mrp.toLocaleString('en-IN')}
+                    </span>
+                    {discountPercent > 0 && (
+                      <span className="badge badge-success" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
+                        {discountPercent}% OFF
                       </span>
-                      {discountPercent > 0 && (
-                        <span className="badge badge-success" style={{ fontSize: '0.65rem', padding: '0.15rem 0.4rem' }}>
-                          {discountPercent}% OFF
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem', justifyContent: 'flex-end' }}>
-                    <span style={{ fontSize: '1.625rem', fontWeight: '900', color: 'var(--primary)' }}>
-                      ₹{p.price.toLocaleString('en-IN')}
-                    </span>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      / {p.durationDays} days
-                    </span>
+                    )}
                   </div>
+                )}
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
+                  <span style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--primary)' }}>
+                    ₹{Number(p.price || 0).toLocaleString('en-IN')}
+                  </span>
+                  <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+                    / {p.billingCycle === 'YEARLY' || p.durationDays >= 365 ? 'Year' : 'Month'}
+                  </span>
                 </div>
               </div>
 
@@ -191,7 +218,7 @@ const PlansList = () => {
                 </div>
               </div>
 
-              <div>
+              <div style={{ marginBottom: '1rem' }}>
                 <div style={{ fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
                   Included Features
                 </div>
@@ -204,14 +231,24 @@ const PlansList = () => {
                   ))}
                 </ul>
               </div>
+
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openEditModal(p)}
+                style={{ width: '100%', justifyContent: 'center', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto' }}
+              >
+                <Pencil size={14} />
+                <span>Edit Plan</span>
+              </button>
             </div>
           );
         })}
       </div>
 
-      {/* Create Plan Modal with MRP, Selling Price, and Billing Cycle */}
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Create New Subscription Plan">
-        <form onSubmit={handleCreate}>
+      {/* Create / Edit Plan Modal */}
+      <Modal isOpen={isOpen} onClose={() => { setIsOpen(false); resetForm(); }} title={editingPlanId ? 'Edit Subscription Plan' : 'Create New Subscription Plan'}>
+        <form onSubmit={handleSubmit}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Plan Name *</label>
@@ -240,27 +277,20 @@ const PlansList = () => {
           {/* Billing Cycle Selector */}
           <div className="form-group">
             <label className="form-label">Billing Cycle *</label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
               <button
                 type="button"
                 className={`btn btn-sm ${form.billingCycle === 'MONTHLY' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleCycleChange('MONTHLY')}
               >
-                Monthly (30 Days)
+                Monthly
               </button>
               <button
                 type="button"
                 className={`btn btn-sm ${form.billingCycle === 'YEARLY' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => handleCycleChange('YEARLY')}
               >
-                Yearly (365 Days)
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${form.billingCycle === 'CUSTOM' ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => handleCycleChange('CUSTOM')}
-              >
-                Custom Days
+                Yearly
               </button>
             </div>
           </div>
@@ -292,19 +322,6 @@ const PlansList = () => {
                 placeholder="e.g. 1499"
               />
               <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Actual payable price</span>
-            </div>
-
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">Duration (Days) *</label>
-              <input
-                type="number"
-                className="form-input"
-                required
-                min="1"
-                value={form.durationDays}
-                onChange={(e) => setForm({ ...form, durationDays: Number(e.target.value) })}
-              />
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Days validity</span>
             </div>
           </div>
 

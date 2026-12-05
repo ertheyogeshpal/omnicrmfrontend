@@ -70,7 +70,7 @@ const Login = () => {
             O
           </div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-            Omni<span style={{ color: 'var(--primary)' }}>CRM</span>
+            Digi<span style={{ color: 'var(--primary)' }}>CRM</span>
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
             Multi-Tenant CRM for SuperAdmin, Admins & Telecallers
