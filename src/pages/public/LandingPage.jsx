@@ -40,8 +40,7 @@ const LandingPage = () => {
     name: '',
     phone: '',
     email: '',
-    companyName: '',
-    password: ''
+    companyName: ''
   });
 
   useEffect(() => {
@@ -114,9 +113,9 @@ const LandingPage = () => {
               planId: buyPlanModal._id,
               ...buyForm
             });
-            alert(`${verifyRes.data?.message}\nYou can now login at /login with ${buyForm.email}`);
+            alert(verifyRes.data?.message || 'Payment successful! Our team will contact you with your CRM login credentials.');
             setBuyPlanModal(null);
-            setBuyForm({ name: '', phone: '', email: '', companyName: '', password: '' });
+            setBuyForm({ name: '', phone: '', email: '', companyName: '' });
           } catch (err) {
             alert(err.response?.data?.message || 'Payment verification failed.');
           }
@@ -280,19 +279,19 @@ const LandingPage = () => {
             }}>
               D
             </div>
-            <div>
-              <span style={{ fontWeight: '900', fontSize: '1.125rem', letterSpacing: '-0.02em' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'nowrap' }}>
+              <span style={{ fontWeight: '900', fontSize: '1.125rem', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
                 Digi<span style={{ color: '#2563eb' }}>CRM</span>
               </span>
-              <span style={{
-                marginLeft: '0.5rem',
+              <span className="landing-nav-links" style={{
                 fontSize: '0.6875rem',
                 fontWeight: '800',
                 background: '#fff7ed',
                 color: '#ea580c',
                 border: '1px solid #fed7aa',
                 padding: '0.15rem 0.5rem',
-                borderRadius: '999px'
+                borderRadius: '999px',
+                whiteSpace: 'nowrap'
               }}>
                 🇮🇳 Made in India
               </span>
@@ -310,11 +309,13 @@ const LandingPage = () => {
               onClick={() => setIsDemoOpen(true)}
               className="btn btn-primary btn-sm"
               style={{
-                padding: '0.5rem 1.1rem',
+                padding: '0.45rem 0.95rem',
                 borderRadius: '999px',
                 fontWeight: '800',
                 background: 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)',
-                border: 'none'
+                border: 'none',
+                whiteSpace: 'nowrap',
+                flexShrink: 0
               }}
             >
               Book Free Demo
@@ -995,25 +996,13 @@ const LandingPage = () => {
               onChange={(e) => setBuyForm({ ...buyForm, email: e.target.value })}
             />
           </div>
-          <div className="form-group">
-            <label className="form-label">Create Password *</label>
-            <input
-              type="password"
-              className="form-input"
-              required
-              minLength={6}
-              placeholder="Min 6 characters"
-              value={buyForm.password}
-              onChange={(e) => setBuyForm({ ...buyForm, password: e.target.value })}
-            />
-          </div>
           <button
             type="submit"
             disabled={buyingPlan}
             className="btn btn-primary"
             style={{ width: '100%', justifyContent: 'center', background: '#2563eb', borderColor: '#2563eb', fontWeight: '800' }}
           >
-            {buyingPlan ? 'Opening Razorpay...' : `Pay ₹${Number(buyPlanModal?.price || 0).toLocaleString('en-IN')} & Activate Now`}
+            {buyingPlan ? 'Opening Razorpay...' : `Pay ₹${Number(buyPlanModal?.price || 0).toLocaleString('en-IN')} Now`}
           </button>
         </form>
       </Modal>

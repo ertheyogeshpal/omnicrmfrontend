@@ -45,11 +45,11 @@ const Navbar = ({ onToggleSidebar = () => {} }) => {
           fontSize: '1.125rem',
           flexShrink: 0
         }}>
-          O
+          D
         </div>
         <div>
           <h1 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-main)', lineHeight: 1.2, margin: 0 }}>
-            Omni<span style={{ color: 'var(--primary)' }}>CRM</span>
+            Digi<span style={{ color: 'var(--primary)' }}>CRM</span>
           </h1>
           <p className="navbar-subtitle">
             Sales & Leads Workspace

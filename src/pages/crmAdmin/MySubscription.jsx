@@ -47,7 +47,7 @@ const MySubscription = () => {
         key: keyId,
         amount,
         currency,
-        name: 'OmniCRM',
+        name: 'DigiCRM',
         description: `${plan.name} Subscription (${plan.durationDays || 30} Days)`,
         order_id: orderId,
         handler: async function (response) {
@@ -128,7 +128,7 @@ const MySubscription = () => {
   // Format WhatsApp Link for Upgrade
   const getWhatsAppUpgradeLink = (planName) => {
     const phone = supportContact.whatsapp || '+91 98765 43210';
-    const text = encodeURIComponent(`Hello OmniCRM Team, I am Admin of ${subscription?.tenantId?.companyName || 'our company'}. We would like to upgrade / inquire about the "${planName || subscription?.planName}" subscription plan.`);
+    const text = encodeURIComponent(`Hello DigiCRM Team, I am Admin of ${subscription?.tenantId?.companyName || 'our company'}. We would like to upgrade / inquire about the "${planName || subscription?.planName}" subscription plan.`);
     return `https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${text}`;
   };
 
@@ -216,7 +216,7 @@ const MySubscription = () => {
               {subscription?.planName} Plan
             </h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', margin: 0 }}>
-              Full access to OmniCRM sales pipeline, team telecaller seat management, and analytics.
+              Full access to DigiCRM sales pipeline, team telecaller seat management, and analytics.
             </p>
           </div>
 
@@ -266,8 +266,8 @@ const MySubscription = () => {
         {/* Validity Range */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '1rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+          gap: '0.85rem',
           background: 'var(--bg-main)',
           padding: '1rem 1.25rem',
           borderRadius: '10px',
@@ -289,7 +289,7 @@ const MySubscription = () => {
         </div>
 
         {/* Quota Progress Meters */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1rem' }}>
           {/* User Seats Meter */}
           <div style={{
             background: 'var(--bg-main)',

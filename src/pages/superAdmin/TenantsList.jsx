@@ -91,7 +91,7 @@ const TenantsList = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.85rem' }}>
         <div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--text-main)' }}>
             Organizations & Tenants
@@ -119,8 +119,8 @@ const TenantsList = () => {
         </div>
       </div>
 
-      {/* Tenants Table */}
-      <div className="card">
+      {/* Tenants Table (Desktop) */}
+      <div className="card desktop-table-view">
         <div className="table-container">
           <table className="table-wide">
             <thead>
@@ -183,6 +183,56 @@ const TenantsList = () => {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Tenants Cards (Mobile) */}
+      <div className="mobile-cards-view">
+        {filteredTenants.map((t) => (
+          <div key={t._id} className="mobile-lead-card" style={{ borderLeft: `4px solid ${t.isActive ? '#10b981' : '#ef4444'}` }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem' }}>
+              <div>
+                <strong style={{ fontSize: '1rem', color: 'var(--text-main)' }}>{t.companyName}</strong>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t.ownerName} • {t.phone}</div>
+              </div>
+              <span className={`badge ${t.isActive ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '0.6875rem' }}>
+                {t.isActive ? 'Active' : 'Inactive'}
+              </span>
+            </div>
+
+            <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
+              <div>✉️ {t.email}</div>
+              <div style={{ marginTop: '0.25rem' }}>
+                Plan: <span className="badge badge-info">{t.subscription?.planName || 'No Plan'}</span>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => handleToggleStatus(t)}
+                style={{ flex: 1, justifyContent: 'center' }}
+              >
+                {t.isActive ? 'Disable' : 'Activate'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  setSelectedTenant(t);
+                  setAssignForm({
+                    planId: t.subscription?.plan?._id || t.subscription?.plan || '',
+                    status: t.subscription?.status || 'ACTIVE'
+                  });
+                  setIsAssignOpen(true);
+                }}
+                style={{ flex: 1, justifyContent: 'center' }}
+              >
+                Assign Plan
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Create Tenant Modal */}

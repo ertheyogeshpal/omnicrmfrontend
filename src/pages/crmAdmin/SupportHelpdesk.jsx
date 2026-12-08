@@ -25,10 +25,10 @@ const SupportHelpdesk = () => {
   const [supportData, setSupportData] = useState({
     phone: '+91 98765 43210',
     whatsapp: '+91 98765 43210',
-    email: 'support@omnicrm.in',
+    email: 'support@digicrm.in',
     emergencyPhone: '+91 98111 22233',
     hours: 'Monday – Saturday: 9:30 AM – 7:00 PM IST',
-    address: 'OmniCRM HQ, Cyber City, Sector 62, Noida, NCR, India - 201309',
+    address: 'DigiCRM HQ, Cyber City, Sector 62, Noida, NCR, India - 201309',
     notice: 'Our technical support team is active and ready to assist you.',
     faqs: []
   });
@@ -237,7 +237,7 @@ const SupportHelpdesk = () => {
             </div>
           </div>
           <a
-            href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent('Hi OmniCRM Support Team, I need assistance with our CRM account.')}`}
+            href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent('Hi DigiCRM Support Team, I need assistance with our CRM account.')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="action-btn-whatsapp"
@@ -275,7 +275,7 @@ const SupportHelpdesk = () => {
             </div>
           </div>
           <a
-            href={getMailLink(supportData.email, 'OmniCRM Support Request')}
+            href={getMailLink(supportData.email, 'DigiCRM Support Request')}
             className="btn btn-secondary"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', textDecoration: 'none' }}
           >

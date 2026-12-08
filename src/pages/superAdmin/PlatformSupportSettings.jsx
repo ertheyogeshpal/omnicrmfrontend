@@ -205,7 +205,7 @@ const PlatformSupportSettings = () => {
                   type="email"
                   className="form-input"
                   required
-                  placeholder="support@omnicrm.in"
+                  placeholder="support@digicrm.in"
                   value={form.supportEmail}
                   onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
                 />

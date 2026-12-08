@@ -73,6 +73,30 @@ const ManageLeads = () => {
   // Modals
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isExcelOpen, setIsExcelOpen] = useState(false);
+  const [excelAssignTo, setExcelAssignTo] = useState('');
+  const [excelGroupName, setExcelGroupName] = useState('');
+  const [selectedGroupToAssign, setSelectedGroupToAssign] = useState('');
+  const [groupAssignUser, setGroupAssignUser] = useState('');
+  const [assigningGroup, setAssigningGroup] = useState(false);
+
+  const handleAssignGroup = async () => {
+    if (!selectedGroupToAssign || !groupAssignUser) return;
+    try {
+      setAssigningGroup(true);
+      const res = await api.post('/admin/leads/assign-group', {
+        groupName: selectedGroupToAssign,
+        assignedTo: groupAssignUser
+      });
+      alert(res.data?.message || 'Group assigned successfully!');
+      setSelectedGroupToAssign('');
+      setGroupAssignUser('');
+      fetchData();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to assign group');
+    } finally {
+      setAssigningGroup(false);
+    }
+  };
   const [selectedLeadDetails, setSelectedLeadDetails] = useState(null);
 
   // Services / Products Catalog State
@@ -372,11 +396,17 @@ const ManageLeads = () => {
 
     setImporting(true);
     try {
-      const res = await api.post('/admin/leads/bulk-import', { leads: validRows });
+      const res = await api.post('/admin/leads/bulk-import', {
+        leads: validRows,
+        assignedTo: excelAssignTo || undefined,
+        groupName: excelGroupName.trim() || undefined
+      });
       alert(res.data?.message || `Successfully imported ${validRows.length} client leads!`);
       setIsExcelOpen(false);
       setParsedRows([]);
       setExcelFile(null);
+      setExcelAssignTo('');
+      setExcelGroupName('');
       fetchData();
     } catch (err) {
       alert(err.response?.data?.message || 'Error during bulk import');
@@ -768,6 +798,54 @@ const ManageLeads = () => {
               </button>
             </div>
           )}
+
+          {/* Group-wise Assign to Employee */}
+          {Array.from(new Set(leads.map((l) => l.groupName).filter(Boolean))).length > 0 && (
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              flexWrap: 'wrap',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              padding: '0.4rem 0.75rem',
+              borderRadius: '8px'
+            }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)' }}>
+                Assign Group:
+              </span>
+              <select
+                className="form-select"
+                value={selectedGroupToAssign}
+                onChange={(e) => setSelectedGroupToAssign(e.target.value)}
+                style={{ width: '160px', padding: '0.25rem 0.5rem', fontSize: '0.8125rem' }}
+              >
+                <option value="">Select Group...</option>
+                {Array.from(new Set(leads.map((l) => l.groupName).filter(Boolean))).map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+              <select
+                className="form-select"
+                value={groupAssignUser}
+                onChange={(e) => setGroupAssignUser(e.target.value)}
+                style={{ width: '170px', padding: '0.25rem 0.5rem', fontSize: '0.8125rem' }}
+              >
+                <option value="">Select Employee...</option>
+                {users.map((u) => (
+                  <option key={u._id} value={u._id}>{u.name}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={handleAssignGroup}
+                disabled={!selectedGroupToAssign || !groupAssignUser || assigningGroup}
+              >
+                {assigningGroup ? 'Assigning...' : 'Assign Group'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -823,7 +901,27 @@ const ManageLeads = () => {
                       />
                     </td>
                     <td>
-                      <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>{l.name}</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                        <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{l.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => openFollowUpModal(l)}
+                          title="View Follow-Up & Lead Details"
+                          style={{
+                            background: '#f1f5f9',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '6px',
+                            padding: '0.2rem 0.35rem',
+                            cursor: 'pointer',
+                            color: 'var(--primary)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                        >
+                          <Eye size={13} />
+                        </button>
+                      </div>
                     </td>
                     <td>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
@@ -835,9 +933,9 @@ const ManageLeads = () => {
                             href={getTelLink(l.mobile || l.phone)}
                             className="action-btn-call"
                             title="Click to Call"
+                            style={{ padding: '0.28rem 0.45rem' }}
                           >
-                            <Phone size={11} />
-                            <span>Call</span>
+                            <Phone size={13} />
                           </a>
                           <a
                             href={getWhatsAppLink(l.mobile || l.phone, l.name, l.serviceRequired)}
@@ -845,9 +943,9 @@ const ManageLeads = () => {
                             rel="noopener noreferrer"
                             className="action-btn-whatsapp"
                             title="Open WhatsApp Chat"
+                            style={{ padding: '0.28rem 0.45rem' }}
                           >
-                            <MessageCircle size={11} />
-                            <span>WhatsApp</span>
+                            <MessageCircle size={13} />
                           </a>
                         </div>
                       </div>
@@ -861,9 +959,9 @@ const ManageLeads = () => {
                               href={getMailLink(l.email, l.name, l.serviceRequired)}
                               className="action-btn-mail"
                               title="Send Email"
+                              style={{ padding: '0.28rem 0.45rem' }}
                             >
-                              <Mail size={11} />
-                              <span>Mail</span>
+                              <Mail size={13} />
                             </a>
                           </div>
                         </div>
@@ -1352,6 +1450,35 @@ const ManageLeads = () => {
               )}
             </div>
           )}
+
+          {/* Direct Employee Assign & Lead Group during Excel Import */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '0.85rem', marginTop: '1rem', marginBottom: '1rem' }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label">Direct Assign to Employee (Optional)</label>
+              <select
+                className="form-select"
+                value={excelAssignTo}
+                onChange={(e) => setExcelAssignTo(e.target.value)}
+              >
+                <option value="">-- Keep Unassigned --</option>
+                {users.map((u) => (
+                  <option key={u._id} value={u._id}>
+                    {u.name} ({u.designation || 'Agent'})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label">Lead Group Name (Optional)</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="e.g. Facebook Ads, Indiamart..."
+                value={excelGroupName}
+                onChange={(e) => setExcelGroupName(e.target.value)}
+              />
+            </div>
+          </div>
 
           {/* Modal Actions */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>

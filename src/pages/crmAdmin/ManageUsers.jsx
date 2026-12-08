@@ -5,8 +5,25 @@ import { Users, Plus, Trash2, CheckCircle2, XCircle } from 'lucide-react';
 
 const ManageUsers = () => {
   const [users, setUsers] = useState([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [userStatusFilter, setUserStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
+  const [report, setReport] = useState([]);
+  const [reportMonth, setReportMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [reportRange, setReportRange] = useState({ startDate: '', endDate: '' });
+
+  const fetchReport = async (monthVal = reportMonth, rangeVal = reportRange) => {
+    try {
+      const params = rangeVal.startDate && rangeVal.endDate
+        ? `startDate=${rangeVal.startDate}&endDate=${rangeVal.endDate}`
+        : `month=${monthVal}`;
+      const res = await api.get(`/admin/reports/employees?${params}`);
+      setReport(res.data?.data?.report || []);
+    } catch (err) {
+      console.error('Failed to load employee report:', err);
+    }
+  };
 
   const [form, setForm] = useState({
     name: '',
@@ -14,7 +31,8 @@ const ManageUsers = () => {
     phone: '',
     password: '',
     designation: 'Sales Representative',
-    target: 20
+    target: 20,
+    dailyCallTarget: 20
   });
 
   const fetchUsers = async () => {
@@ -30,6 +48,7 @@ const ManageUsers = () => {
 
   useEffect(() => {
     fetchUsers();
+    fetchReport();
   }, []);
 
   const handleCreate = async (e) => {
@@ -43,7 +62,8 @@ const ManageUsers = () => {
         phone: '',
         password: '',
         designation: 'Sales Representative',
-        target: 20
+        target: 20,
+        dailyCallTarget: 20
       });
       fetchUsers();
       alert('Team member added successfully!');
@@ -72,9 +92,16 @@ const ManageUsers = () => {
     }
   };
 
+  const filteredUsers = users.filter((u) => {
+    const q = userSearch.trim().toLowerCase();
+    const matchesSearch = !q || [u.name, u.email, u.phone, u.designation].some((f) => f && f.toLowerCase().includes(q));
+    const matchesStatus = userStatusFilter === 'ALL' || (userStatusFilter === 'ACTIVE' ? u.isActive : !u.isActive);
+    return matchesSearch && matchesStatus;
+  });
+
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--text-main)' }}>
             Team Members (CRM Users)
@@ -87,6 +114,28 @@ const ManageUsers = () => {
           <Plus size={16} />
           <span>Add Team Member</span>
         </button>
+      </div>
+
+      {/* Search & Status Filter Bar */}
+      <div className="card" style={{ padding: '0.85rem 1rem', marginBottom: '1.25rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        <input
+          type="text"
+          className="form-input"
+          placeholder="Search by name, email, phone or designation..."
+          value={userSearch}
+          onChange={(e) => setUserSearch(e.target.value)}
+          style={{ flex: 1, minWidth: '200px' }}
+        />
+        <select
+          className="form-select"
+          value={userStatusFilter}
+          onChange={(e) => setUserStatusFilter(e.target.value)}
+          style={{ width: 'auto', minWidth: '140px' }}
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="ACTIVE">Active Only</option>
+          <option value="DISABLED">Disabled Only</option>
+        </select>
       </div>
 
       {/* Users Table (Desktop) */}
@@ -105,7 +154,7 @@ const ManageUsers = () => {
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => {
+              {filteredUsers.map((u) => {
                 const target = u.target || 20;
                 const won = u.stats?.convertedCount || 0;
                 const pct = Math.min(100, Math.round((won / target) * 100));
@@ -182,7 +231,7 @@ const ManageUsers = () => {
 
       {/* Users Cards (Mobile) */}
       <div className="mobile-cards-view">
-        {users.map((u) => {
+        {filteredUsers.map((u) => {
           const target = u.target || 20;
           const won = u.stats?.convertedCount || 0;
           const pct = Math.min(100, Math.round((won / target) * 100));
@@ -240,6 +289,98 @@ const ManageUsers = () => {
             No team members found. Click "Add Team Member" to onboard sales agents.
           </div>
         )}
+      </div>
+
+      {/* Monthly / Date-Range Employee Detailed Report */}
+      <div className="card" style={{ padding: '1.5rem', marginTop: '2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
+          <div>
+            <h3 style={{ fontSize: '1.125rem', fontWeight: '800', margin: 0 }}>
+              Employee Monthly / Date-Range Work Report
+            </h3>
+            <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', margin: 0 }}>
+              Detailed breakdown of Assigned, Pending, Follow-Up, Won, Negative/Lost &amp; Revenue Received
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              type="month"
+              className="form-input"
+              value={reportMonth}
+              onChange={(e) => {
+                setReportMonth(e.target.value);
+                setReportRange({ startDate: '', endDate: '' });
+                fetchReport(e.target.value, { startDate: '', endDate: '' });
+              }}
+              style={{ width: 'auto', padding: '0.35rem 0.6rem', fontSize: '0.8125rem' }}
+            />
+            <input
+              type="date"
+              className="form-input"
+              value={reportRange.startDate}
+              onChange={(e) => setReportRange({ ...reportRange, startDate: e.target.value })}
+              style={{ width: 'auto', padding: '0.35rem 0.6rem', fontSize: '0.8125rem' }}
+            />
+            <input
+              type="date"
+              className="form-input"
+              value={reportRange.endDate}
+              onChange={(e) => setReportRange({ ...reportRange, endDate: e.target.value })}
+              style={{ width: 'auto', padding: '0.35rem 0.6rem', fontSize: '0.8125rem' }}
+            />
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => fetchReport(reportMonth, reportRange)}
+            >
+              Apply Filter
+            </button>
+          </div>
+        </div>
+
+        <div className="table-container">
+          <table className="table-wide">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Assigned</th>
+                <th>Pending</th>
+                <th>Follow-Up</th>
+                <th>Won</th>
+                <th>Negative / Lost</th>
+                <th>Revenue Received</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.map((r) => (
+                <tr key={r.employee._id}>
+                  <td>
+                    <strong style={{ color: 'var(--text-main)' }}>{r.employee.name}</strong>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{r.employee.designation}</div>
+                  </td>
+                  <td><strong>{r.assignedCount}</strong></td>
+                  <td><span className="badge badge-warning">{r.pendingCount}</span></td>
+                  <td><span className="badge badge-info">{r.followUpCount}</span></td>
+                  <td><span className="badge badge-success">{r.wonCount}</span></td>
+                  <td><span className="badge badge-danger">{r.lostCount}</span></td>
+                  <td>
+                    <strong style={{ color: '#10b981' }}>
+                      ₹{Number(r.revenueReceived || 0).toLocaleString('en-IN')}
+                    </strong>
+                  </td>
+                </tr>
+              ))}
+              {report.length === 0 && (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--text-muted)' }}>
+                    No report data for selected period.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Add User Modal */}

@@ -117,7 +117,7 @@ const DemoRequests = () => {
                             <PhoneCall size={14} />
                           </a>
                           <a
-                            href={getWhatsAppLink(req.phone, `Hello ${req.name}, thank you for booking an OmniCRM demo! Here are your demo details:`)}
+                            href={getWhatsAppLink(req.phone, `Hello ${req.name}, thank you for booking a DigiCRM demo! Here are your demo details:`)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="action-btn-wa"
@@ -126,7 +126,7 @@ const DemoRequests = () => {
                             <MessageCircle size={14} />
                           </a>
                           <a
-                            href={getMailLink(req.email, req.name, 'OmniCRM Free Demo')}
+                            href={getMailLink(req.email, req.name, 'DigiCRM Free Demo')}
                             className="action-btn-mail"
                             title="Email"
                           >
@@ -171,7 +171,7 @@ const DemoRequests = () => {
                     <PhoneCall size={14} /> <span>Call</span>
                   </a>
                   <a
-                    href={getWhatsAppLink(req.phone, `Hello ${req.name}, thank you for booking an OmniCRM demo!`)}
+                    href={getWhatsAppLink(req.phone, `Hello ${req.name}, thank you for booking an DigiCRM demo!`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="action-btn-wa"
@@ -179,7 +179,7 @@ const DemoRequests = () => {
                   >
                     <MessageCircle size={14} /> <span>WhatsApp</span>
                   </a>
-                  <a href={getMailLink(req.email, req.name, 'OmniCRM Free Demo')} className="action-btn-mail" style={{ flex: 1, justifyContent: 'center' }}>
+                  <a href={getMailLink(req.email, req.name, 'DigiCRM Free Demo')} className="action-btn-mail" style={{ flex: 1, justifyContent: 'center' }}>
                     <Mail size={14} /> <span>Email</span>
                   </a>
                 </div>
