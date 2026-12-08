@@ -17,13 +17,15 @@ import {
   Phone,
   MessageCircle,
   Mail,
-  Send
+  Send,
+  Eye,
+  Plus
 } from 'lucide-react';
 import { getTelLink, getWhatsAppLink, getMailLink } from '../../utils/commLinks';
 
-const MyLeads = () => {
+const MyLeads = ({ initialTab: propInitialTab, pageTitle = 'My Assigned Clients' }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') || 'ALL';
+  const initialTab = propInitialTab || searchParams.get('tab') || 'ALL';
 
   // Tabs: ALL | PENDING | FOLLOW_UP | CLOSED
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -169,7 +171,7 @@ const MyLeads = () => {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--text-main)' }}>
-            My Assigned Clients
+            {pageTitle}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
             Work through your lead queue: Pending, Follow Up, and Closed
@@ -204,11 +206,17 @@ const MyLeads = () => {
         </button>
 
         <button
-          className={`tab-btn ${activeTab === 'CLOSED' ? 'active' : ''}`}
-          onClick={() => handleTabChange('CLOSED')}
+          className={`tab-btn ${activeTab === 'CLOSED_WON' ? 'active' : ''}`}
+          onClick={() => handleTabChange('CLOSED_WON')}
         >
           <CheckCircle2 size={16} />
-          <span>Closed Won / Lost ({tabCounts.closed || 0})</span>
+          <span>Won</span>
+        </button>
+        <button
+          className={`tab-btn ${activeTab === 'CLOSED_LOST' ? 'active' : ''}`}
+          onClick={() => handleTabChange('CLOSED_LOST')}
+        >
+          <span>Closed / Lost</span>
         </button>
       </div>
 
@@ -281,7 +289,27 @@ const MyLeads = () => {
               {leads.map((l) => (
                 <tr key={l._id}>
                   <td>
-                    <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>{l.name}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{l.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => openFollowUpModal(l)}
+                        title="View Follow-Up & Lead Details"
+                        style={{
+                          background: '#f1f5f9',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '6px',
+                          padding: '0.2rem 0.35rem',
+                          cursor: 'pointer',
+                          color: 'var(--primary)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        <Eye size={13} />
+                      </button>
+                    </div>
                   </td>
                   <td>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
@@ -293,9 +321,9 @@ const MyLeads = () => {
                           href={getTelLink(l.mobile || l.phone)}
                           className="action-btn-call"
                           title="Direct Phone Call"
+                          style={{ padding: '0.28rem 0.45rem' }}
                         >
-                          <Phone size={11} />
-                          <span>Call</span>
+                          <Phone size={13} />
                         </a>
                         <a
                           href={getWhatsAppLink(l.mobile || l.phone, l.name, l.serviceRequired)}
@@ -303,10 +331,28 @@ const MyLeads = () => {
                           rel="noopener noreferrer"
                           className="action-btn-whatsapp"
                           title="Open WhatsApp Chat"
+                          style={{ padding: '0.28rem 0.45rem' }}
                         >
-                          <MessageCircle size={11} />
-                          <span>WhatsApp</span>
+                          <MessageCircle size={13} />
                         </a>
+                        <button
+                          type="button"
+                          onClick={() => openFollowUpModal(l)}
+                          title="Add Follow-Up"
+                          style={{
+                            background: '#eef2ff',
+                            border: '1px solid #c7d2fe',
+                            borderRadius: '6px',
+                            padding: '0.28rem 0.45rem',
+                            cursor: 'pointer',
+                            color: 'var(--primary)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                        >
+                          <Plus size={13} />
+                        </button>
                       </div>
                     </div>
                   </td>
@@ -319,9 +365,9 @@ const MyLeads = () => {
                             href={getMailLink(l.email, l.name, l.serviceRequired)}
                             className="action-btn-mail"
                             title="Send Direct Email"
+                            style={{ padding: '0.28rem 0.45rem' }}
                           >
-                            <Mail size={11} />
-                            <span>Mail</span>
+                            <Mail size={13} />
                           </a>
                         </div>
                       </div>

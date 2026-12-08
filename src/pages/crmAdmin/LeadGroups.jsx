@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/client';
 import Modal from '../../components/Modal';
-import { Layers, ArrowRight, Eye } from 'lucide-react';
+import { Layers, ArrowRight, Eye, Plus } from 'lucide-react';
 
 const LeadGroups = () => {
   const [leads, setLeads] = useState([]);
@@ -10,6 +10,26 @@ const LeadGroups = () => {
   const [selectedAgentByGroup, setSelectedAgentByGroup] = useState({});
   const [assigningGroup, setAssigningGroup] = useState(null);
   const [viewGroupModal, setViewGroupModal] = useState(null);
+  const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [savedGroups, setSavedGroups] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('digicrm_lead_groups') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  const handleCreateGroup = (e) => {
+    e.preventDefault();
+    const trimmed = newGroupName.trim();
+    if (!trimmed) return;
+    const updated = Array.from(new Set([...savedGroups, trimmed]));
+    setSavedGroups(updated);
+    localStorage.setItem('digicrm_lead_groups', JSON.stringify(updated));
+    setNewGroupName('');
+    setIsCreateGroupOpen(false);
+  };
 
   const fetchData = async () => {
     try {
@@ -31,8 +51,13 @@ const LeadGroups = () => {
     fetchData();
   }, []);
 
-  // Group leads by groupName
+  // Group leads by groupName + include savedGroups
   const groupsMap = {};
+  for (const sg of savedGroups) {
+    if (sg && !groupsMap[sg]) {
+      groupsMap[sg] = { name: sg, total: 0, unassigned: 0, assigned: 0, won: 0, items: [] };
+    }
+  }
   for (const l of leads) {
     const gName = (l.groupName || '').trim();
     if (!gName) continue;
@@ -88,9 +113,15 @@ const LeadGroups = () => {
             Assign an entire group of leads (e.g. Facebook Ads, Indiamart, Expo) to any employee in 1 click
           </p>
         </div>
-        <span className="badge badge-primary" style={{ fontSize: '0.8125rem', padding: '0.4rem 0.85rem' }}>
-          {groups.length} Active Groups
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span className="badge badge-primary" style={{ fontSize: '0.8125rem', padding: '0.4rem 0.85rem' }}>
+            {groups.length} Active Groups
+          </span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setIsCreateGroupOpen(true)}>
+            <Plus size={15} />
+            <span>New Lead Group</span>
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -209,6 +240,27 @@ const LeadGroups = () => {
             </table>
           </div>
         )}
+      </Modal>
+
+      {/* Create Lead Group Modal */}
+      <Modal isOpen={isCreateGroupOpen} onClose={() => setIsCreateGroupOpen(false)} title="Create New Lead Group">
+        <form onSubmit={handleCreateGroup}>
+          <div className="form-group">
+            <label className="form-label">Group Name *</label>
+            <input
+              type="text"
+              className="form-input"
+              required
+              placeholder="e.g. Facebook Ads, Indiamart, Expo 2026..."
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+            />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <button type="button" className="btn btn-secondary" onClick={() => setIsCreateGroupOpen(false)}>Cancel</button>
+            <button type="submit" className="btn btn-primary">Create Group</button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

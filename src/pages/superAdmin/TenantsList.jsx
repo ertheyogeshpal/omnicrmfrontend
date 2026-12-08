@@ -187,7 +187,7 @@ const TenantsList = () => {
 
       {/* Tenants Cards (Mobile) */}
       <div className="mobile-cards-view">
-        {filteredTenants.map((t) => (
+        {tenants.map((t) => (
           <div key={t._id} className="mobile-lead-card" style={{ borderLeft: `4px solid ${t.isActive ? '#10b981' : '#ef4444'}` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem' }}>
               <div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import Modal from '../../components/Modal';
+import Pagination from '../../components/Pagination';
 import * as XLSX from 'xlsx';
 import {
   Target,
@@ -72,6 +73,13 @@ const ManageLeads = () => {
 
   // Modals
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [groupFilter, setGroupFilter] = useState('');
+  const [itemsPerPage, setItemsPerPage] = useState(25);
+  const filteredLeads = groupFilter ? leads.filter((l) => l.groupName === groupFilter) : leads;
+  const totalPages = Math.max(1, Math.ceil(filteredLeads.length / itemsPerPage));
+  const paginatedLeads = filteredLeads.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   const [isExcelOpen, setIsExcelOpen] = useState(false);
   const [excelAssignTo, setExcelAssignTo] = useState('');
   const [excelGroupName, setExcelGroupName] = useState('');
@@ -747,6 +755,18 @@ const ManageLeads = () => {
               ))}
             </select>
 
+            <select
+              className="form-select"
+              value={groupFilter}
+              onChange={(e) => { setGroupFilter(e.target.value); setCurrentPage(1); }}
+              style={{ flex: 1, minWidth: '150px' }}
+            >
+              <option value="">All Groups</option>
+              {Array.from(new Set(leads.map((l) => l.groupName).filter(Boolean))).map((g) => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+
             {activeTab !== 'unassigned' && (
               <select
                 className="form-select"
@@ -798,54 +818,6 @@ const ManageLeads = () => {
               </button>
             </div>
           )}
-
-          {/* Group-wise Assign to Employee */}
-          {Array.from(new Set(leads.map((l) => l.groupName).filter(Boolean))).length > 0 && (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              flexWrap: 'wrap',
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              padding: '0.4rem 0.75rem',
-              borderRadius: '8px'
-            }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)' }}>
-                Assign Group:
-              </span>
-              <select
-                className="form-select"
-                value={selectedGroupToAssign}
-                onChange={(e) => setSelectedGroupToAssign(e.target.value)}
-                style={{ width: '160px', padding: '0.25rem 0.5rem', fontSize: '0.8125rem' }}
-              >
-                <option value="">Select Group...</option>
-                {Array.from(new Set(leads.map((l) => l.groupName).filter(Boolean))).map((g) => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
-              <select
-                className="form-select"
-                value={groupAssignUser}
-                onChange={(e) => setGroupAssignUser(e.target.value)}
-                style={{ width: '170px', padding: '0.25rem 0.5rem', fontSize: '0.8125rem' }}
-              >
-                <option value="">Select Employee...</option>
-                {users.map((u) => (
-                  <option key={u._id} value={u._id}>{u.name}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={handleAssignGroup}
-                disabled={!selectedGroupToAssign || !groupAssignUser || assigningGroup}
-              >
-                {assigningGroup ? 'Assigning...' : 'Assign Group'}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -891,7 +863,7 @@ const ManageLeads = () => {
                 </tr>
               </thead>
               <tbody>
-                {leads.map((l) => (
+                {paginatedLeads.map((l) => (
                   <tr key={l._id}>
                     <td>
                       <input
@@ -905,7 +877,7 @@ const ManageLeads = () => {
                         <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{l.name}</span>
                         <button
                           type="button"
-                          onClick={() => openFollowUpModal(l)}
+                          onClick={() => setSelectedLeadDetails(l)}
                           title="View Follow-Up & Lead Details"
                           style={{
                             background: '#f1f5f9',
@@ -947,6 +919,24 @@ const ManageLeads = () => {
                           >
                             <MessageCircle size={13} />
                           </a>
+                          <button
+                            type="button"
+                            onClick={() => openFollowUpModal(l)}
+                            title="Add Follow-Up"
+                            style={{
+                              background: '#eef2ff',
+                              border: '1px solid #c7d2fe',
+                              borderRadius: '6px',
+                              padding: '0.28rem 0.45rem',
+                              cursor: 'pointer',
+                              color: 'var(--primary)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          >
+                            <Plus size={13} />
+                          </button>
                         </div>
                       </div>
                     </td>
@@ -1058,7 +1048,7 @@ const ManageLeads = () => {
 
         {/* Mobile-First Leads Card View (Screens <= 768px) */}
         <div className="mobile-cards-view" style={{ padding: '0.875rem', gap: '0.875rem' }}>
-          {leads.map((l) => {
+          {paginatedLeads.map((l) => {
             const stObj = pipelineSettings.leadStatuses.find((s) => s.name === l.status);
             const customColor = stObj?.color || (l.status === 'CLOSED_WON' ? '#10b981' : l.status === 'FOLLOW_UP' ? '#0284c7' : l.status === 'CLOSED_LOST' ? '#ef4444' : '#f59e0b');
 
@@ -1469,14 +1459,20 @@ const ManageLeads = () => {
               </select>
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">Lead Group Name (Optional)</label>
-              <input
-                type="text"
-                className="form-input"
-                placeholder="e.g. Facebook Ads, Indiamart..."
+              <label className="form-label">Lead Group (Optional)</label>
+              <select
+                className="form-select"
                 value={excelGroupName}
                 onChange={(e) => setExcelGroupName(e.target.value)}
-              />
+              >
+                <option value="">-- Select Lead Group --</option>
+                {Array.from(new Set([
+                  ...(() => { try { return JSON.parse(localStorage.getItem('digicrm_lead_groups') || '[]'); } catch { return []; } })(),
+                  ...leads.map((l) => l.groupName).filter(Boolean)
+                ])).map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -1511,11 +1507,10 @@ const ManageLeads = () => {
         <form onSubmit={handleCreateLead}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div className="form-group">
-              <label className="form-label">Client Name *</label>
+              <label className="form-label">Client Name (Optional)</label>
               <input
                 type="text"
                 className="form-input"
-                required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="e.g. Ramesh Patel"
@@ -1547,7 +1542,7 @@ const ManageLeads = () => {
             </div>
             <div className="form-group">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                <label className="form-label" style={{ margin: 0 }}>Service Required *</label>
+                <label className="form-label" style={{ margin: 0 }}>Service Required (Optional)</label>
                 <button
                   type="button"
                   onClick={() => {
@@ -1594,7 +1589,6 @@ const ManageLeads = () => {
                 <input
                   type="text"
                   className="form-input"
-                  required
                   placeholder="e.g. ERP Implementation, GST Advisory..."
                   value={customServiceName}
                   onChange={(e) => setCustomServiceName(e.target.value)}
@@ -1602,6 +1596,23 @@ const ManageLeads = () => {
                 />
               )}
             </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Lead Group (Optional)</label>
+            <select
+              className="form-select"
+              value={form.groupName || ''}
+              onChange={(e) => setForm({ ...form, groupName: e.target.value })}
+            >
+              <option value="">-- Select Lead Group --</option>
+              {Array.from(new Set([
+                ...(() => { try { return JSON.parse(localStorage.getItem('digicrm_lead_groups') || '[]'); } catch { return []; } })(),
+                ...leads.map((l) => l.groupName).filter(Boolean)
+              ])).map((g) => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
           </div>
 
           <div className="form-group">

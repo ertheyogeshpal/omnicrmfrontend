@@ -222,7 +222,8 @@ const LandingPage = () => {
     'Insurance & Financial Advisors',
     'Travel & Visa Consultants',
     'B2B Wholesale & Manufacturing',
-    'Healthcare & Clinics'
+    'Healthcare & Clinics',
+    '& Many More...'
   ];
 
   const faqs = [
@@ -745,7 +746,7 @@ const LandingPage = () => {
         <div style={{ maxWidth: '1180px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <h2 style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.2rem)', fontWeight: '900', marginBottom: '0.5rem' }}>
-              Unbeatable Indian Pricing
+              Unbeatable Pricing
             </h2>
             <p style={{ color: '#64748b', fontSize: '0.95rem', marginBottom: '1.25rem' }}>
               Compare Market Price vs Our Special Offer. Unlimited Leads on every plan!
@@ -889,6 +890,25 @@ const LandingPage = () => {
                     >
                       Buy Now
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsDemoOpen(true)}
+                      style={{
+                        width: '100%',
+                        background: 'transparent',
+                        border: 'none',
+                        borderTop: '1px solid #e2e8f0',
+                        paddingTop: '0.65rem',
+                        color: '#94a3b8',
+                        fontSize: '0.8125rem',
+                        fontWeight: '600',
+                        marginTop: '0.75rem',
+                        cursor: 'pointer',
+                        textAlign: 'center'
+                      }}
+                    >
+                      or Book a Free Demo
+                    </button>
                   </div>
                 );
               })}
@@ -940,7 +960,10 @@ const LandingPage = () => {
       {/* Footer */}
       <footer style={{ padding: '2.5rem 1.25rem', textAlign: 'center', color: '#64748b', fontSize: '0.8125rem', background: '#f8fafc', borderTop: '1px solid #e2e8f0' }}>
         <div style={{ fontWeight: '800', color: '#0f172a', marginBottom: '0.25rem' }}>
-          DigiCRM — 🇮🇳 Proudly Made in India • Support: +91 {contactNumber}
+          DigiCRM — 🇮🇳 Proudly Made in India • Support:{' '}
+          <a href={telLink} style={{ color: '#2563eb', textDecoration: 'none' }}>
+            +91 {contactNumber}
+          </a>
         </div>
         <div>© {new Date().getFullYear()} DigiCRM. All rights reserved.</div>
       </footer>

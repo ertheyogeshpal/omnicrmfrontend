@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/client';
 import Modal from '../../components/Modal';
-import { Users, Plus, Trash2, CheckCircle2, XCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Users, Plus, Trash2, CheckCircle2, XCircle, Eye } from 'lucide-react';
 
 const ManageUsers = () => {
   const [users, setUsers] = useState([]);
@@ -204,15 +205,24 @@ const ManageUsers = () => {
                       </button>
                     </td>
                     <td>
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => handleDelete(u._id, u.name)}
-                        style={{ color: 'var(--danger)' }}
-                        title="Remove User"
-                      >
-                        <Trash2 size={14} />
-                        <span>Remove</span>
-                      </button>
+                      <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                        <Link
+                          to={`/admin/users/${u._id}`}
+                          className="btn btn-secondary btn-sm"
+                          title="View Employee Dashboard"
+                          style={{ color: 'var(--primary)' }}
+                        >
+                          <Eye size={14} />
+                        </Link>
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => handleDelete(u._id, u.name)}
+                          style={{ color: 'var(--danger)' }}
+                          title="Remove User"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

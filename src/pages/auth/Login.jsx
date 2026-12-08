@@ -67,7 +67,7 @@ const Login = () => {
             marginBottom: '0.75rem',
             boxShadow: '0 10px 15px -3px rgba(79, 70, 229, 0.3)'
           }}>
-            O
+            D
           </div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
             Digi<span style={{ color: 'var(--primary)' }}>CRM</span>

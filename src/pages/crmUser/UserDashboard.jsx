@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/client';
 import StatCard from '../../components/StatCard';
-import { Target, Clock, CheckCircle2, PhoneCall, Calendar, ArrowRight, Phone, MessageCircle, AlertCircle, PieChart, Award, TrendingUp } from 'lucide-react';
+import { Target, Clock, CheckCircle2, PhoneCall, Calendar, ArrowRight, Phone, MessageCircle, AlertCircle, PieChart, Award, TrendingUp, BellRing } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getTelLink, getWhatsAppLink } from '../../utils/commLinks';
 import Highcharts from 'highcharts';
@@ -10,12 +10,42 @@ import HighchartsReact from 'highcharts-react-official';
 const UserDashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [notifPerm, setNotifPerm] = useState(
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+  );
+
+  const triggerPushSummary = (dashData) => {
+    if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return;
+    if (sessionStorage.getItem('digicrm_push_sent')) return;
+
+    const todayCount = dashData?.todayFollowUps?.length || 0;
+    const overdueCount = dashData?.overdueFollowUps?.length || 0;
+    const newCount = dashData?.recentPendingLeads?.length || 0;
+
+    if (todayCount > 0 || overdueCount > 0 || newCount > 0) {
+      new Notification('DigiCRM — Daily Reminders', {
+        body: `Follow-ups due: ${todayCount + overdueCount} | Newly Assigned Leads: ${newCount}`
+      });
+      sessionStorage.setItem('digicrm_push_sent', '1');
+    }
+  };
+
+  const handleEnablePush = async () => {
+    if (!('Notification' in window)) return;
+    const perm = await Notification.requestPermission();
+    setNotifPerm(perm);
+    if (perm === 'granted' && data) {
+      sessionStorage.removeItem('digicrm_push_sent');
+      triggerPushSummary(data);
+    }
+  };
 
   useEffect(() => {
     const fetchUserStats = async () => {
       try {
         const res = await api.get('/user/dashboard');
         setData(res.data.data);
+        triggerPushSummary(res.data.data);
       } catch (err) {
         console.error('Failed to load user stats:', err);
       } finally {
@@ -82,6 +112,32 @@ const UserDashboard = () => {
 
   return (
     <div>
+      {/* In-App Notifications & Push Reminder Banner */}
+      {(todayFollowUps.length > 0 || overdueFollowUps.length > 0 || recentPendingLeads.length > 0 || notifPerm === 'default') && (
+        <div className="card" style={{
+          padding: '1rem 1.25rem',
+          marginBottom: '1.25rem',
+          background: 'linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)',
+          border: '1px solid #bfdbfe',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.75rem'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <BellRing size={20} color="#2563eb" style={{ flexShrink: 0 }} />
+            <div style={{ fontSize: '0.875rem', color: '#1e3a8a' }}>
+              <strong>Reminders:</strong> {todayFollowUps.length + overdueFollowUps.length} Follow-up(s) due • <strong>{recentPendingLeads.length}</strong> New Assigned Lead(s)
+            </div>
+          </div>
+          {notifPerm === 'default' && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleEnablePush}>
+              Enable Push Notifications
+            </button>
+          )}
+        </div>
+      )}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--text-main)' }}>

@@ -5,6 +5,7 @@ import { Building2, Users, CreditCard, ArrowUpRight, TrendingUp, PieChart, India
 import { Link } from 'react-router-dom';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
+import PlatformAnalytics from './PlatformAnalytics';
 
 const SuperAdminDashboard = () => {
   const [data, setData] = useState(null);
@@ -277,6 +278,10 @@ const SuperAdminDashboard = () => {
             </tbody>
           </table>
         </div>
+      </div>
+      {/* Day-wise Sale & Non-Renewal (1+ Week) Analytics with Date Range */}
+      <div style={{ marginTop: '2rem' }}>
+        <PlatformAnalytics />
       </div>
     </div>
   );

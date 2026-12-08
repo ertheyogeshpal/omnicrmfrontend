@@ -23,6 +23,7 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
     { to: '/super-admin/tenants', label: 'Tenants & Admins', icon: <Building2 size={18} /> },
     { to: '/super-admin/plans', label: 'Subscriptions Plans', icon: <CreditCard size={18} /> },
     { to: '/super-admin/purchases', label: 'Paid Orders', icon: <CreditCard size={18} /> },
+    { to: '/super-admin/analytics', label: 'Sales & Renewal', icon: <SlidersHorizontal size={18} /> },
     { to: '/super-admin/demo-requests', label: 'Demo Requests', icon: <Sparkles size={18} /> },
     { to: '/super-admin/support-settings', label: 'Support & Helpdesk', icon: <Headphones size={18} /> }
   ];
@@ -30,6 +31,7 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
   const crmAdminLinks = [
     { to: '/admin', label: 'Company Dashboard', icon: <LayoutDashboard size={18} />, end: true },
     { to: '/admin/leads', label: 'Leads & Assignments', icon: <Target size={18} /> },
+    { to: '/admin/calendar', label: 'Closed Leads Calendar', icon: <Sparkles size={18} /> },
     { to: '/admin/lead-groups', label: 'Lead Groups', icon: <SlidersHorizontal size={18} /> },
     { to: '/admin/services', label: 'Products & Services', icon: <Package size={18} /> },
     { to: '/admin/users', label: 'Team Members', icon: <Users size={18} /> },
@@ -45,6 +47,7 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
     { to: '/user/follow-ups', label: 'Follow-Ups & Reminders', icon: <Sparkles size={18} /> },
     { to: '/user/won', label: 'Won Leads', icon: <Users size={18} /> },
     { to: '/user/lost', label: 'Closed / Lost Leads', icon: <SlidersHorizontal size={18} /> },
+    { to: '/user/calendar', label: 'Reminders Calendar', icon: <Sparkles size={18} /> },
     { to: '/user/leads', label: 'All Assigned Leads', icon: <Building2 size={18} /> }
   ];
 

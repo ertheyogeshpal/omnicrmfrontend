@@ -13,6 +13,7 @@ import PlansList from './pages/superAdmin/PlansList';
 import PlatformSupportSettings from './pages/superAdmin/PlatformSupportSettings';
 import DemoRequests from './pages/superAdmin/DemoRequests';
 import PurchasesList from './pages/superAdmin/PurchasesList';
+import PlatformAnalytics from './pages/superAdmin/PlatformAnalytics';
 
 // CRM Admin Pages
 import CrmAdminDashboard from './pages/crmAdmin/CrmAdminDashboard';
@@ -24,10 +25,12 @@ import SupportHelpdesk from './pages/crmAdmin/SupportHelpdesk';
 import AdminProfile from './pages/crmAdmin/AdminProfile';
 import ManageServices from './pages/crmAdmin/ManageServices';
 import LeadGroups from './pages/crmAdmin/LeadGroups';
+import EmployeeDetail from './pages/crmAdmin/EmployeeDetail';
 
 // CRM User Pages
 import UserDashboard from './pages/crmUser/UserDashboard';
 import MyLeads from './pages/crmUser/MyLeads';
+import FollowUpCalendar from './pages/crmUser/FollowUpCalendar';
 
 // Root redirector based on authentication and role
 const RootRedirect = () => {
@@ -55,6 +58,7 @@ function App() {
             <Route path="/super-admin/tenants" element={<TenantsList />} />
             <Route path="/super-admin/plans" element={<PlansList />} />
             <Route path="/super-admin/purchases" element={<PurchasesList />} />
+            <Route path="/super-admin/analytics" element={<PlatformAnalytics />} />
             <Route path="/super-admin/demo-requests" element={<DemoRequests />} />
             <Route path="/super-admin/support-settings" element={<PlatformSupportSettings />} />
           </Route>
@@ -64,7 +68,9 @@ function App() {
             <Route path="/admin" element={<CrmAdminDashboard />} />
             <Route path="/admin/subscription" element={<MySubscription />} />
             <Route path="/admin/users" element={<ManageUsers />} />
+            <Route path="/admin/users/:id" element={<EmployeeDetail />} />
             <Route path="/admin/leads" element={<ManageLeads />} />
+            <Route path="/admin/calendar" element={<FollowUpCalendar isAdmin />} />
             <Route path="/admin/lead-groups" element={<LeadGroups />} />
             <Route path="/admin/services" element={<ManageServices />} />
             <Route path="/admin/pipeline-settings" element={<PipelineSettings />} />
@@ -80,6 +86,7 @@ function App() {
             <Route path="/user/won" element={<MyLeads key="won" initialTab="CLOSED_WON" pageTitle="Won Leads" />} />
             <Route path="/user/lost" element={<MyLeads key="lost" initialTab="CLOSED_LOST" pageTitle="Closed / Lost Leads" />} />
             <Route path="/user/leads" element={<MyLeads key="all" initialTab="ALL" pageTitle="All Assigned Leads" />} />
+            <Route path="/user/calendar" element={<FollowUpCalendar />} />
           </Route>
 
           {/* Default Route */}
