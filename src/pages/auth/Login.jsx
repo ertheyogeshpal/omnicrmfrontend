@@ -158,11 +158,11 @@ const Login = () => {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => handleQuickLogin('superadmincrm@gmail.com', 'admin@123')}
+                onClick={() => handleQuickLogin('theyogeshpal@gmail.com', 'theyogeshpal')}
                 style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start', padding: '0.6rem 0.85rem' }}
               >
                 <ShieldCheck size={16} color="var(--primary)" />
-                <span style={{ fontWeight: '700' }}>SuperAdmin (superadmincrm@gmail.com)</span>
+                <span style={{ fontWeight: '700' }}>SuperAdmin (theyogeshpal@gmail.com)</span>
               </button>
 
               <button
