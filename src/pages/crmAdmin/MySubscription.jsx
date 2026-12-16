@@ -31,6 +31,64 @@ const MySubscription = () => {
   const [upgradeNotes, setUpgradeNotes] = useState('');
   const [submittingUpgrade, setSubmittingUpgrade] = useState(false);
   const [payingPlanId, setPayingPlanId] = useState(null);
+  const [autoPayLoading, setAutoPayLoading] = useState(false);
+
+  const handleEnableAutoPay = async () => {
+    if (!window.Razorpay) {
+      alert('Razorpay SDK failed to load. Please refresh and try again.');
+      return;
+    }
+    try {
+      setAutoPayLoading(true);
+      const res = await api.post('/admin/subscription/setup-autopay');
+      const { subscriptionId, displayAmount, cycleLabel, keyId } = res.data.data;
+
+      const options = {
+        key: keyId,
+        subscription_id: subscriptionId,
+        name: 'DigiCRM',
+        description: `UPI AutoPay: ${subscription?.planName} (₹${displayAmount} / ${cycleLabel})`,
+        handler: async function (response) {
+          try {
+            const verifyRes = await api.post('/admin/subscription/verify-autopay', {
+              razorpay_subscription_id: response.razorpay_subscription_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            });
+            alert(verifyRes.data?.message || 'AutoPay activated!');
+            fetchSubscription();
+          } catch (err) {
+            alert(err.response?.data?.message || 'AutoPay verification failed.');
+          }
+        },
+        theme: { color: '#4f46e5' }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        alert(`AutoPay setup failed: ${resp.error?.description || 'Please try again.'}`);
+      });
+      rzp.open();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to setup AutoPay');
+    } finally {
+      setAutoPayLoading(false);
+    }
+  };
+
+  const handleCancelAutoPay = async () => {
+    if (!window.confirm('Are you sure you want to cancel your UPI AutoPay mandate?')) return;
+    try {
+      setAutoPayLoading(true);
+      const res = await api.post('/admin/subscription/cancel-autopay');
+      alert(res.data?.message || 'AutoPay cancelled.');
+      fetchSubscription();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to cancel AutoPay');
+    } finally {
+      setAutoPayLoading(false);
+    }
+  };
 
   const handlePayWithRazorpay = async (plan) => {
     if (!window.Razorpay) {
@@ -355,6 +413,35 @@ const MySubscription = () => {
               Unlimited Leads
             </span>
           </div>
+        </div>
+      </div>
+
+      {/* SECTION 1.5: UPI AutoPay Recurring Mandate */}
+      <div className="card" style={{ padding: '1.25rem 1.5rem', marginBottom: '2rem', borderLeft: '4px solid #4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+            <strong style={{ fontSize: '1.05rem', color: 'var(--text-main)' }}>UPI AutoPay (Auto-Renewal)</strong>
+            <span className={`badge ${subscription?.tenantId?.isAutoPayEnabled ? 'badge-success' : 'badge-slate'}`}>
+              {subscription?.tenantId?.autoPayStatus === 'ACTIVE' ? 'ACTIVE' : subscription?.tenantId?.autoPayStatus === 'PAYMENT_FAILED' ? 'PAYMENT FAILED' : 'OFF'}
+            </span>
+          </div>
+          <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+            {subscription?.tenantId?.isAutoPayEnabled
+              ? `Auto-renewal active (${subscription.tenantId.autoPayCycle} • ₹${subscription.tenantId.autoPayAmount})`
+              : 'Enable UPI AutoPay so your paid plan renews automatically without interruption.'}
+          </div>
+        </div>
+
+        <div>
+          {subscription?.tenantId?.isAutoPayEnabled ? (
+            <button type="button" className="btn btn-secondary btn-sm" disabled={autoPayLoading} onClick={handleCancelAutoPay} style={{ color: 'var(--danger)' }}>
+              {autoPayLoading ? 'Cancelling...' : 'Cancel AutoPay'}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary btn-sm" disabled={autoPayLoading} onClick={handleEnableAutoPay}>
+              {autoPayLoading ? 'Opening...' : 'Enable UPI AutoPay'}
+            </button>
+          )}
         </div>
       </div>
 
