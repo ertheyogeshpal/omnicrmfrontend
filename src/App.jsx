@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/auth/Login';
 import LandingPage from './pages/public/LandingPage';
 import ProtectedRoute from './components/ProtectedRoute';
+import GlobalLoader, { PageLoader } from './components/GlobalLoader';
 
 // Super Admin Pages
 import SuperAdminDashboard from './pages/superAdmin/SuperAdminDashboard';
@@ -36,7 +37,7 @@ import FollowUpCalendar from './pages/crmUser/FollowUpCalendar';
 const RootRedirect = () => {
   const { user, isAuthenticated, loading } = useAuth();
 
-  if (loading) return null;
+  if (loading) return <PageLoader />;
   if (!isAuthenticated) return <LandingPage />;
 
   if (user.role === 'SUPER_ADMIN') return <Navigate to="/super-admin" replace />;
@@ -48,6 +49,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <GlobalLoader />
         <Routes>
           {/* Public Authentication Route */}
           <Route path="/login" element={<Login />} />

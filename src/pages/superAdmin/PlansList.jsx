@@ -39,7 +39,7 @@ const PlansList = () => {
   }, []);
 
   const handleCycleChange = (cycle) => {
-    const days = cycle === 'YEARLY' ? 365 : cycle === 'MONTHLY' ? 30 : form.durationDays;
+    const days = cycle === 'YEARLY' ? 365 : cycle === 'HOURLY' ? 0.0417 : cycle === 'MONTHLY' ? 30 : form.durationDays;
     setForm((prev) => ({
       ...prev,
       billingCycle: cycle,
@@ -188,7 +188,7 @@ const PlansList = () => {
                     ₹{Number(p.price || 0).toLocaleString('en-IN')}
                   </span>
                   <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-                    / {p.billingCycle === 'YEARLY' || p.durationDays >= 365 ? 'Year' : 'Month'}
+                    / {p.billingCycle === 'HOURLY' ? 'Hour' : p.billingCycle === 'YEARLY' || p.durationDays >= 365 ? 'Year' : 'Month'}
                   </span>
                 </div>
               </div>
@@ -291,6 +291,13 @@ const PlansList = () => {
                 onClick={() => handleCycleChange('YEARLY')}
               >
                 Yearly
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${form.billingCycle === 'HOURLY' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => handleCycleChange('HOURLY')}
+              >
+                1 Hour (Test)
               </button>
             </div>
           </div>
